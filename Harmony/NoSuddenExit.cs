@@ -10,7 +10,7 @@ public class NoSuddenExit : IModApi
 
     public void InitMod(Mod mod)
     {
-        Log.Out(" Loading Patch: " + GetType().ToString());
+        Log.Out("[OcbNoSuddenExit] Loading Patch: " + GetType().ToString());
         Harmony harmony = new Harmony(GetType().ToString());
         harmony.PatchAll(Assembly.GetExecutingAssembly());
     }
@@ -23,9 +23,6 @@ public class NoSuddenExit : IModApi
         static float ExitDelay = 2f;
 
         static TimerEventData Timer = null;
-
-        static MethodInfo MethodGetWheelsOnGround = AccessTools
-            .Method(typeof(EntityVehicle), "GetWheelsOnGround");
 
         static void ExitVehicle(TimerEventData timerData)
         {
@@ -48,7 +45,7 @@ public class NoSuddenExit : IModApi
             Timer = null;
         }
 
-        static bool Prefix(Entity __instance, int ___entityId)
+        static bool Prefix(Entity __instance)
         {
 
             if (__instance is EntityPlayerLocal player)
@@ -66,7 +63,7 @@ public class NoSuddenExit : IModApi
                 if (__instance.AttachedToEntity is EntityVehicle vehicle)
                 {
                     // Check how many wheels are colliding with something
-                    if ((int) MethodGetWheelsOnGround.Invoke(vehicle, new object[]{}) > 0)
+                    if (vehicle.GetWheelsOnGround() > 0)
                     {
                         // No delay if on ground
                         return true;
@@ -80,7 +77,7 @@ public class NoSuddenExit : IModApi
                     Data = new object[]
                     {
                         __instance,
-                        ___entityId
+                        __instance.entityId
                     }
                 };
                 // Attach callback handler
