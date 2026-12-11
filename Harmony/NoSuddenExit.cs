@@ -20,29 +20,59 @@ public class NoSuddenExit : IModApi
     public class Entity_SendDetach
     {
 
-        static float ExitDelay = 2f;
+        private const float ExitDelay = 2f;
 
-        static TimerEventData Timer = null;
-
-        static void ExitVehicle(TimerEventData timerData)
+        private sealed class DetachRequest
         {
-            object[] data = (object[])timerData.Data;
-            Entity entity = (Entity)data[0]; int id = (int)data[1];
+            public readonly Entity Entity;
+            public readonly int EntityId;
+
+            public DetachRequest(Entity entity, int entityId)
+            {
+                Entity = entity;
+                EntityId = entityId;
+            }
+        }
+
+        private static TimerEventData Timer;
+
+        private static void ClearTimer(TimerEventData timerData)
+        {
+            if (timerData == null)
+                return;
+
+            timerData.FullTimeFinishEvent -= ExitVehicle;
+            timerData.CloseEvent -= AbortTimer;
+
+            if (Timer == timerData)
+                Timer = null;
+        }
+
+        private static void ExitVehicle(TimerEventData timerData)
+        {
+            if (Timer != timerData)
+                return;
+
+            DetachRequest request = timerData.Data as DetachRequest;
+            ClearTimer(timerData);
+
+            if (request == null)
+                return;
+
             if (!SingletonMonoBehaviour<ConnectionManager>.Instance.IsServer)
                 SingletonMonoBehaviour<ConnectionManager>.Instance
                     .SendToServer(NetPackageManager.GetPackage<NetPackageEntityAttach>()
-                    .Setup(NetPackageEntityAttach.AttachType.DetachServer, id, -1, -1));
+                    .Setup(NetPackageEntityAttach.AttachType.DetachServer, request.EntityId, -1, -1));
             else
                 SingletonMonoBehaviour<ConnectionManager>.Instance
                     .SendPackage(NetPackageManager.GetPackage<NetPackageEntityAttach>()
-                    .Setup(NetPackageEntityAttach.AttachType.DetachClient, id, -1, -1));
-            Timer = null;
-            entity.Detach();
+                    .Setup(NetPackageEntityAttach.AttachType.DetachClient, request.EntityId, -1, -1));
+            request.Entity.Detach();
         }
 
-        static void AbortTimer(TimerEventData timerData)
+        private static void AbortTimer(TimerEventData timerData)
         {
-            Timer = null;
+            ClearTimer(timerData);
         }
 
         static bool Prefix(Entity __instance)
@@ -73,12 +103,7 @@ public class NoSuddenExit : IModApi
                 // Create a new timer event
                 Timer = new TimerEventData
                 {
-                    // Set arbitrary cookie data
-                    Data = new object[]
-                    {
-                        __instance,
-                        __instance.entityId
-                    }
+                    Data = new DetachRequest(__instance, __instance.entityId)
                 };
                 // Attach callback handler
                 Timer.FullTimeFinishEvent += ExitVehicle;

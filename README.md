@@ -18,6 +18,7 @@ Only clone or download the repo if you know what you do!
 ### Unreleased
 
 - Update the vehicle-exit countdown for 7 Days to Die V3.4 compatibility
+- Prevent outdated vehicle-exit timer callbacks from causing unexpected exits
 
 ### Version 0.4.0
 
