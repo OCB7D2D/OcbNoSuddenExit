@@ -15,7 +15,7 @@ Only clone or download the repo if you know what you do!
 
 ## Changelog
 
-### Unreleased
+### Version 0.5.0
 
 - Update the vehicle-exit countdown for 7 Days to Die V3.4 compatibility
 - Prevent outdated vehicle-exit timer callbacks from causing unexpected exits
