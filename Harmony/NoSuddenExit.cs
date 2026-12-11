@@ -84,16 +84,10 @@ public class NoSuddenExit : IModApi
                     }
                 };
                 // Attach callback handler
-                Timer.Event += ExitVehicle;
+                Timer.FullTimeFinishEvent += ExitVehicle;
                 // Attach callback handler
                 Timer.CloseEvent += AbortTimer;
-                // Get UI component for the timer
-                XUiC_Timer TimerUI = player.PlayerUI
-                    .xui.GetChildByType<XUiC_Timer>();
-                // Attach our timer to UI component
-                TimerUI.SetTimer(ExitDelay, Timer);
-                // Make sure the UI widget is actually shown
-                player.PlayerUI.windowManager.Open("timer", true);
+                XUiC_Timer.OpenTimer(player.PlayerUI.xui, ExitDelay, Timer);
                 // Nothing more to do
                 return false;
             }
